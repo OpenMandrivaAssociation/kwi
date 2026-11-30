@@ -1,0 +1,55 @@
+Advertise xterm-ghostty. kwi implements the sequences in Ghostty's
+terminfo entry (styled underlines, OSC 52, synchronized output,
+modifyOtherKeys). setTerminfoName only answers the XTGETTCAP TN query.
+
+--- a/libs/kwi-terminal/src/ProcessLaunch.cpp	2026-11-30 20:29:37.187093251 +0100
++++ b/libs/kwi-terminal/src/ProcessLaunch.cpp	2026-11-30 20:29:37.187130131 +0100
+@@ -24,7 +24,7 @@
+ 
+ QMap<QString, std::optional<QString>> TerminalLaunch::resolvedEnvironmentChanges() const
+ {
+-    QMap<QString, std::optional<QString>> result{{QStringLiteral("TERM"), QStringLiteral("xterm-256color")},
++    QMap<QString, std::optional<QString>> result{{QStringLiteral("TERM"), QStringLiteral("xterm-ghostty")},
+                                                  {QStringLiteral("COLORTERM"), QStringLiteral("truecolor")},
+                                                  {QStringLiteral("TERM_PROGRAM"), QStringLiteral("kwi")},
+                                                  {QStringLiteral("COLUMNS"), std::nullopt},
+--- a/libs/kwi-terminal/src/Session.cpp	2026-11-30 20:29:37.187252483 +0100
++++ b/libs/kwi-terminal/src/Session.cpp	2026-11-30 20:29:37.187303554 +0100
+@@ -52,7 +52,7 @@
+         m_terminal.reset();
+         m_state = State::Failed;
+     } else {
+-        m_terminal->setTerminfoName("xterm-256color");
++        m_terminal->setTerminfoName("xterm-ghostty");
+         m_terminal->setApplicationIdentity(QByteArray("Kwi (libghostty " + GhosttyQt::Terminal::version().toUtf8() + ")"));
+         m_terminal->setClipboardWriteHandler([](std::unique_ptr<QMimeData> contents, QClipboard::Mode mode) {
+             auto *clipboard = QGuiApplication::clipboard();
+--- a/autotests/launchsettingstest.cpp	2026-11-30 20:29:37.187403795 +0100
++++ b/autotests/launchsettingstest.cpp	2026-11-30 20:29:37.187449426 +0100
+@@ -123,7 +123,7 @@
+ 
+     launch.inheritedEnvironment.insert(QStringLiteral("UNCHANGED"), QStringLiteral("captured"));
+     const auto defaults = launch.environment();
+-    QCOMPARE(defaults.value(QStringLiteral("TERM")), QStringLiteral("xterm-256color"));
++    QCOMPARE(defaults.value(QStringLiteral("TERM")), QStringLiteral("xterm-ghostty"));
+     QCOMPARE(defaults.value(QStringLiteral("COLORTERM")), QStringLiteral("truecolor"));
+     QCOMPARE(defaults.value(QStringLiteral("TERM_PROGRAM")), QStringLiteral("kwi"));
+ 
+--- a/libs/kwi-terminal/autotests/ptyprocesstest.cpp	2026-11-30 20:29:37.187539707 +0100
++++ b/libs/kwi-terminal/autotests/ptyprocesstest.cpp	2026-11-30 20:29:37.187585617 +0100
+@@ -90,13 +90,13 @@
+                           80,
+                           24));
+     // Wait for output before allowing the child to revoke its FreeBSD controlling TTY.
+-    QTRY_VERIFY(output.contains("xterm-256color|truecolor|kwi"));
++    QTRY_VERIFY(output.contains("xterm-ghostty|truecolor|kwi"));
+     const pid_t pid = pid_t(process.processId());
+     QVERIFY(pid > 0);
+     QVERIFY(process.write(QByteArray(1, '\x04')));
+     QTRY_COMPARE_WITH_TIMEOUT(exited.size(), 1, 5000);
+     QCOMPARE(started.size(), 1);
+-    QVERIFY(output.contains("xterm-256color|truecolor|kwi"));
++    QVERIFY(output.contains("xterm-ghostty|truecolor|kwi"));
+     QCOMPARE(exited.at(0).at(0).toInt(), 7);
+     QVERIFY(errors.isEmpty());
+     QVERIFY(!process.isRunning());

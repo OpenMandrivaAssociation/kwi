@@ -2,7 +2,7 @@
 
 Name:		kwi
 Version:	0.1.80
-Release:	0.20261124.1
+Release:	0.20261124.2
 Summary:	A modern terminal emulator for KDE
 Url:		https://invent.kde.org/utilities/kwi
 # Application: GPL-2.0-only OR GPL-3.0-only.
@@ -14,6 +14,8 @@ Source0:	https://invent.kde.org/utilities/kwi/-/archive/%{commit}/kwi-%{commit}.
 # "//lindev.ch/" out of "https://lindev.ch/". Treat ':' as a word character,
 # matching Konsole.
 Patch0:	kwi-select-whole-url.patch
+# Advertise xterm-ghostty. The entry comes from ghostty-terminfo.
+Patch1:	kwi-term-xterm-ghostty.patch
 BuildSystem:	cmake
 BuildOption:	-DKDE_INSTALL_USE_QT_SYS_PATHS:BOOL=ON
 BuildOption:	-DBUILD_KPART:BOOL=ON
@@ -72,6 +74,7 @@ Requires:	qml(org.kde.desktop)
 Requires:	%{mklibname Qt6QuickControls2} >= 6.11
 Requires:	%{mklibname Qt6QuickDialogs2} >= 6.11
 Requires:	%{mklibname Qt6LabsPlatform} >= 6.11
+Requires:	ghostty-terminfo
 
 %description
 Kwi is a terminal emulator for KDE Plasma and other desktops. It is
