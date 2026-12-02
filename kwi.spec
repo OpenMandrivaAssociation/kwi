@@ -1,8 +1,8 @@
-%define commit d9b8ca49f33e0518912ae185d460e41c43bf0020
+%define commit 7b8f8dc21bdc8a4f386a33c7ddb546be24285ca0
 
 Name:		kwi
 Version:	0.1.80
-Release:	0.20261124.2
+Release:	0.20261202.1
 Summary:	A modern terminal emulator for KDE
 Url:		https://invent.kde.org/utilities/kwi
 # Application: GPL-2.0-only OR GPL-3.0-only.
@@ -16,6 +16,9 @@ Source0:	https://invent.kde.org/utilities/kwi/-/archive/%{commit}/kwi-%{commit}.
 Patch0:	kwi-select-whole-url.patch
 # Advertise xterm-ghostty. The entry comes from ghostty-terminfo.
 Patch1:	kwi-term-xterm-ghostty.patch
+# Union sizes the custom tab content to the full title, so a long title
+# paints into the following tabs. Drop that positioner item; the label elides.
+Patch2:	kwi-elide-tab-title.patch
 BuildSystem:	cmake
 BuildOption:	-DKDE_INSTALL_USE_QT_SYS_PATHS:BOOL=ON
 BuildOption:	-DBUILD_KPART:BOOL=ON
@@ -51,7 +54,7 @@ BuildRequires:	cmake(KF6WidgetsAddons)
 BuildRequires:	cmake(KF6ItemModels)
 BuildRequires:	cmake(KF6KirigamiAddons) >= 1.11
 BuildRequires:	cmake(KF6KirigamiAppComponents) >= 1.1
-BuildRequires:	pkgconfig(libghostty-vt) >= 1.0.1
+BuildRequires:	pkgconfig(libghostty-vt) >= 1.0.2
 # KDECMakeSettings turns BUILD_TESTING on. The tests are not installed.
 BuildRequires:	cmake(Qt6Test)
 BuildRequires:	cmake(Qt6QuickTest)

@@ -1,0 +1,67 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -54,8 +54,10 @@
+         declarative/TabCloseButton.qml
+         declarative/TerminalTabButton.qml
+         declarative/TerminalTabs.qml
++        declarative/TabButtonPositionFix.qml
+         declarative/+org.kde.desktop/TabCloseButton.qml
+         declarative/+org.kde.union/TabCloseButton.qml
++        declarative/+org.kde.union/TabButtonPositionFix.qml
+         declarative/components/NativeMenu.qml
+         declarative/components/NativeMenuItem.qml
+         declarative/settings/KeyboardSettings.qml)
+@@ -65,6 +67,7 @@
+     set_source_files_properties(
+         declarative/+org.kde.desktop/TabCloseButton.qml
+         declarative/+org.kde.union/TabCloseButton.qml
++        declarative/+org.kde.union/TabButtonPositionFix.qml
+         PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
+ endif()
+ 
+--- a/src/declarative/TerminalTabButton.qml
++++ b/src/declarative/TerminalTabButton.qml
+@@ -230,6 +230,11 @@
+ 
+     opacity: dragging ? 0.6 : 1
+ 
++    // Union would otherwise size this content to the full title width.
++    TabButtonPositionFix {
++        control: control
++    }
++
+     Controls.ToolTip {
+         objectName: "terminalTabToolTip" + control.index
+         text: TextFormatting.plainTextToHtml(control.session.title + (control.progressDescription.length > 0 ? "\n" + control.progressDescription : "") + (control.monitoringDescription.length > 0 ? "\n" + control.monitoringDescription : ""))
+--- a/src/declarative/TabButtonPositionFix.qml
++++ b/src/declarative/TabButtonPositionFix.qml
+@@ -0,0 +1,9 @@
++// SPDX-FileCopyrightText: 2026 Kwi contributors
++// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++
++import QtQuick
++
++// Styles that do not reposition the custom tab content need nothing here.
++QtObject {
++    required property Item control
++}
+--- a/src/declarative/+org.kde.union/TabButtonPositionFix.qml
++++ b/src/declarative/+org.kde.union/TabButtonPositionFix.qml
+@@ -0,0 +1,17 @@
++// SPDX-FileCopyrightText: 2026 Kwi contributors
++// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++
++import QtQuick
++import org.kde.union.impl as Union
++
++// Union's TabButton positioner lays out positionItems. With the stock content
++// item it positions the icon and label inside the tab. Our content item is a
++// custom row and is not marked to position its children, so the positioner
++// treats the whole row as one item and sizes it to the title's implicit width.
++// The row then paints across the tabs to its right. The label already elides
++// once the control, not the positioner, owns the content geometry.
++QtObject {
++    required property Item control
++
++    Component.onCompleted: control.Union.Positioner.positionItems = []
++}
